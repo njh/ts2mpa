@@ -266,8 +266,9 @@ static void process_ts_packets( ts2mpa_t *ts2mpa )
 			continue;
 		}
 		
-		// No chosen PID yet?
-		if (ts2mpa->pid == -1 && TS_PACKET_PAYLOAD_START(buf)) {
+		// No chosen PID yet? (Tables like the PAT and SDT can't be audio)
+		if (ts2mpa->pid == -1 && TS_PACKET_PAYLOAD_START(buf) &&
+		    TS_PACKET_PID(buf) >= TS_FIRST_STREAM_PID) {
 
 			// Does this one look good ?
 			if (TS_PACKET_PAYLOAD_START(buf) && 

@@ -51,6 +51,10 @@ typedef struct ts2mpa_s {
 // The size of MPEG2 TS packets
 #define TS_PACKET_SIZE			188
 
+// PIDs below this carry tables, not streams: 0x00-0x0F are reserved by
+// MPEG-2 Systems (PAT, CAT, ...) and 0x10-0x1F by DVB (NIT, SDT, EIT, ...)
+#define TS_FIRST_STREAM_PID		0x0020
+
 /*
 	Macros for accessing MPEG-2 TS packet headers
 */
