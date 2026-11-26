@@ -22,8 +22,9 @@ clean:
 	
 dist:
 	distdir='$(PACKAGE)-$(VERSION)'; mkdir $$distdir || exit 1; \
-	list=`git ls-files`; for file in $$list; do \
-		cp -pR $$file $$distdir || exit 1; \
+	list=`git ls-files | grep -v '^\.git'`; for file in $$list; do \
+		mkdir -p $$distdir/`dirname $$file` || exit 1; \
+		cp -pR $$file $$distdir/$$file || exit 1; \
 	done; \
 	tar -zcf $$distdir.tar.gz $$distdir; \
 	rm -fr $$distdir

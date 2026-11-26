@@ -1,5 +1,8 @@
 ts2mpa
 ======
+
+[![Build Status](https://github.com/njh/ts2mpa/actions/workflows/build.yml/badge.svg)](https://github.com/njh/ts2mpa/actions/workflows/build.yml)
+
 By Nicholas Humfrey <njh@aelius.com>
 
 ts2mpa is a simple tool to extract MPEG Audio from a MPEG-2 Transport Stream.
