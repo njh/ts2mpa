@@ -219,7 +219,13 @@ static void process_ts_packets( ts2mpa_t *ts2mpa )
 		count = fread(buf, TS_PACKET_SIZE, 1, ts2mpa->input);
 		if (count==0) break;
 		ts2mpa->total_packets++;
-		
+
+		// Ignore tables like the PAT and SDT: they can't be audio, and in
+		// some streams the SDT packets have a bad sync byte
+		if (TS_PACKET_PID(buf) < TS_FIRST_STREAM_PID) {
+			continue;
+		}
+
 		// Check the sync-byte
 		if (TS_PACKET_SYNC_BYTE(buf) != 0x47) {
 			fprintf(stderr,"ts2mpa: Lost Transport Stream syncronisation - aborting (offset: 0x%lx).\n",
@@ -266,9 +272,8 @@ static void process_ts_packets( ts2mpa_t *ts2mpa )
 			continue;
 		}
 		
-		// No chosen PID yet? (Tables like the PAT and SDT can't be audio)
-		if (ts2mpa->pid == -1 && TS_PACKET_PAYLOAD_START(buf) &&
-		    TS_PACKET_PID(buf) >= TS_FIRST_STREAM_PID) {
+		// No chosen PID yet?
+		if (ts2mpa->pid == -1 && TS_PACKET_PAYLOAD_START(buf)) {
 
 			// Does this one look good ?
 			if (TS_PACKET_PAYLOAD_START(buf) && 
