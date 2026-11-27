@@ -28,6 +28,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <string.h>
+#include <strings.h>
 #include <signal.h>
 
 #include "ts2mpa.h"
@@ -328,12 +329,33 @@ static ts2mpa_t * init_ts2mpa_t()
 
 static void usage()
 {
-	fprintf( stderr, "Usage: ts2mpa [options] <infile> <outfile>\n" );
+	fprintf( stderr, "Usage: ts2mpa [options] <infile> [<outfile>]\n" );
 	fprintf( stderr, "    -h             Help - this message.\n" );
 	fprintf( stderr, "    -q             Quiet - don't print messages to stderr.\n" );
 	fprintf( stderr, "    -p <pid>       Choose a specific transport stream PID.\n" );
 	fprintf( stderr, "    -s <streamid>  Choose a specific PES stream ID.\n" );
+	fprintf( stderr, "If <outfile> is missing, it is <infile> with .ts replaced by .mp2\n" );
 	exit(-1);
+}
+
+
+// Choose an output file name from the input file name:
+// replace a .ts extension with .mp2, or add .mp2 if there isn't one
+static char* output_filename( const char* input )
+{
+	size_t len = strlen( input );
+	char* output = malloc( len + 5 );
+	if (output==NULL) {
+		perror("ts2mpa: Failed to allocate memory for output file name");
+		exit(-3);
+	}
+
+	strcpy( output, input );
+	if (len > 3 && strcasecmp( output + len - 3, ".ts" ) == 0)
+		output[len - 3] = '\0';
+	strcat( output, ".mp2" );
+
+	return output;
 }
 
 
@@ -363,6 +385,8 @@ static int parse_value( char* str )
 static void parse_cmd_line( ts2mpa_t *ts2mpa, int argc, char** argv )
 {
 	int ch;
+	char* outfile = NULL;
+	char* chosen_outfile = NULL;
 
 
 	// Parse the options/switches
@@ -397,7 +421,7 @@ static void parse_cmd_line( ts2mpa_t *ts2mpa, int argc, char** argv )
 
 	// Open the input file
 	if (argc-optind < 1) {
-		fprintf(stderr, "ts2mpa: missing input and output files.\n");
+		fprintf(stderr, "ts2mpa: missing input file.\n");
 		usage();
 	} else if ( strncmp( argv[optind], "-", 1 ) == 0 ) {
 		// Use STDIN
@@ -410,20 +434,30 @@ static void parse_cmd_line( ts2mpa_t *ts2mpa, int argc, char** argv )
 		}
 	}
 
-	// Open the output file
-	if (argc-optind < 2) {
-		fprintf(stderr, "ts2mpa: missing output file.\n");
+	// Get the output file name, or choose one from the input file name
+	if (argc-optind >= 2) {
+		outfile = argv[optind+1];
+	} else if (ts2mpa->input == stdin) {
+		fprintf(stderr, "ts2mpa: missing output file (needed when reading from STDIN).\n");
 		usage();
-	} else if ( strncmp( argv[optind+1], "-", 1 ) == 0 ) {
+	} else {
+		outfile = chosen_outfile = output_filename( argv[optind] );
+		if (!Quiet) fprintf(stderr, "ts2mpa: Output file: %s\n", outfile);
+	}
+
+	// Open the output file
+	if ( strncmp( outfile, "-", 1 ) == 0 ) {
 		// Use STDOUT
 		ts2mpa->output = stdout;
 	} else {
-		ts2mpa->output = fopen( argv[optind+1], "wb" );
+		ts2mpa->output = fopen( outfile, "wb" );
 		if (ts2mpa->output==NULL) {
 			perror("ts2mpa: Failed to open output file");
 			exit(-2);
 		}
 	}
+
+	free( chosen_outfile );
 }
 
 static void termination_handler(int signum)
