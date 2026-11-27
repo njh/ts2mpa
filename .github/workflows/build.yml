@@ -30,6 +30,9 @@ jobs:
       - name: Check binary was built
         run: test -x ts2mpa
 
+      - name: Run tests
+        run: make CC=${{ matrix.cc }} test
+
       - name: Build distribution tarball
         run: make dist
 

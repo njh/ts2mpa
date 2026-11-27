@@ -17,6 +17,8 @@ ts2mpa: ts2mpa.o mpa_header.o
 ts2mpa.o: ts2mpa.h mpa_header.h
 mpa_header.o: mpa_header.h
 
+test: ts2mpa
+	./tests/test.sh
 
 clean:
 	rm -f *.o ts2mpa
@@ -31,4 +33,4 @@ dist:
 	rm -fr $$distdir
 	
 	
-.PHONY: all clean dist
+.PHONY: all test clean dist
