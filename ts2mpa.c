@@ -169,11 +169,11 @@ static void extract_pes_payload( ts2mpa_t *ts2mpa, unsigned char *pes_ptr, size_
 		
 		// If stream is synced then write the data out
 		if (ts2mpa->synced && es_len > 0) {
-			int written = 0;
-			
+			size_t written = 0;
+
 			// Write out the data
-			written = fwrite( es_ptr, es_len, 1, ts2mpa->output );
-			if (written<=0) {
+			written = fwrite( es_ptr, 1, es_len, ts2mpa->output );
+			if (written != es_len) {
 				perror("Error: failed to write stream out");
 				exit(-2);
 			}
